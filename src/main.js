@@ -20,7 +20,7 @@ const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,1,600);
 S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.3;S.background=new THREE.Color('#0f0d0b');S.fog=new THREE.Fog('#0f0d0b',125,235);
 const sun=new THREE.DirectionalLight('#fff0dc',1.9);sun.position.set(34,60,-6);const key1=new THREE.DirectionalLight('#e9e2d8',.75);key1.position.set(-30,36,60);S.add(key1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-82,right:82,top:50,bottom:-50,near:5,far:150});sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.05;S.add(sun);
-const ctl=new OrbitControls(cam,canvas);ctl.enableZoom=false;ctl.enablePan=false;ctl.minPolarAngle=.25;ctl.maxPolarAngle=1.5;canvas.style.touchAction='pan-y';ctl.target.set(0,1.5,0);cam.position.set(8,43,80);
+const ctl=new OrbitControls(cam,canvas);ctl.enableZoom=false;ctl.enablePan=false;ctl.minPolarAngle=.25;ctl.maxPolarAngle=1.5;canvas.style.touchAction='pan-y';ctl.target.set(0,1.5,0);cam.position.set(8,60,70);
 
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const tex=(w,h,f,srgb=true)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const x=new THREE.CanvasTexture(c);if(srgb)x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;x.wrapS=x.wrapT=THREE.MirroredRepeatWrapping;return x};
@@ -125,7 +125,7 @@ const bandFilm=film(bandW,ph,brand(kind),'z');bandFilm.position.y=H+.13;bandM.ad
 const faceB=face((g,w,h)=>{font(g,70);g.fillText('to',50,h-480);g.fillText('from',50,h-270);g.strokeStyle='#eaddc6';g.lineWidth=3;for(const y of[h-400,h-190]){g.beginPath();g.moveTo(50,y);g.lineTo(w-50,y);g.stroke()}});
 
 const tags=[()=>now.a>170&&now.peel<.05&&[-T-H-T*.5,.5,-D/2],()=>now.a>170&&now.peel<.05&&[T+H+T*.5,2,-D/2],()=>now.a>170&&now.peel>.98&&[T+H+T*.5,.5,0],()=>now.lap<.05&&now.a>80&&[kb?5:0,tray.position.y+(kb?5:6.4),0],()=>now.myc<.05&&now.a>80&&[kb?-TX/4:TX/2-1,tray.position.y+t+(kb?mycH:2),kb?-TZ/2+1:TZ/2-1],()=>now.myc<.05&&now.a>80&&[-TX/2,tray.position.y+1.4,0],()=>now.gift>.9&&now.a>80&&[0,tray.position.y+1,TZ/2],()=>now.a>170&&[T+2.2,1.2,K.SZ]];
-const apply=()=>{const a=Math.min(90,now.a)*Math.PI/180,back=Math.max(0,now.a-90)*Math.PI/180;for(const h of lids)h.rotation.z=-back;lidL.rotation.z=back;lidR.rotation.z=-back;for(const f of fills)f.visible=back>0;for(const{f,u,o}of lidSide){f.rotation.x=-u*back;o.visible=!(ghost&&u>0&&now.a<90)}doors[0].rotation.z=a;doors[1].rotation.z=-a;
+const apply=()=>{const a=Math.min(90,now.a)*Math.PI/180,back=Math.max(0,now.a-90)*Math.PI/180;for(const h of lids)h.rotation.z=-back;lidL.rotation.z=back;lidR.rotation.z=-back;for(const f of fills)f.visible=back>0;for(const{f,u,o}of lidSide){f.rotation.x=-u*back*K.lean/90;o.visible=!(ghost&&u>0&&now.a<90)}doors[0].rotation.z=a;doors[1].rotation.z=-a;
  const y=trayY(a);tray.position.y=y;const up=Math.min(1,y/trayY(9));for(const{p,s}of catches)p.rotation.z=s*Math.asin((up>.985?K.catchOut:K.gapX-.1)/K.catchL);
  const[ax,ay]=anchor(a,K.d);for(const{g,z}of strips){const p=[[-T-ax,ay],[-T-K.sx,K.slotY],[-TX/2,y-.04],[TX/2,y-.04],[T+K.sx,K.slotY],[T+ax,ay]],q=g.attributes.position;p.forEach(([x,yy],i)=>{q.setXYZ(i*2,x,yy+.02,z-K.SW/2);q.setXYZ(i*2+1,x,yy+.02,z+K.SW/2)});q.needsUpdate=true;g.computeVertexNormals()}
  const up1=Math.min(1,now.lap);lap.position.y=now.lap*(kb?8:4.2);lap.visible=now.lap<1.98;item.rotation.x=up1*.3;item.scale.setScalar(Math.min(1,Math.max(.01,2-now.lap)));inFilms.forEach((f,i)=>f.peel(Math.min(1,Math.max(0,now.peel*1.25-i*.25))));bandFilm.peel(now.out);myc.position.y=now.myc*12;myc.visible=now.myc<.98;
@@ -141,7 +141,7 @@ const pair={keyboard:[-1,0],mouse:[1,0]};
 const v=new THREE.Vector3();
 // step back as the flaps open so everything stays in view
 const fit=()=>{const o=Math.min(1,now.a/60),tan=Math.tan(cam.fov*Math.PI/360),mid=Math.sin(Math.PI*Math.min(1,now.a/180)),A=boxes.keyboard.K,B=boxes.mouse.K,wide=K=>K.W/2+o*(K.H+K.W/2),gap=5;
- let half,tall;if(view==='both'){const a=wide(A),b=wide(B),all=a*2+b*2+gap;boxes.keyboard.G.position.x=-all/2+a;boxes.mouse.G.position.x=all/2-b;half=all/2+(o?5:7);tall=78+mid*30}else{boxes[view].G.position.x=0;half=wide(boxes[view].K)+(view==='mouse'?5:7);tall=view==='mouse'?66+Math.min(1,now.a/60)*20:74+mid*36}
+ let half,tall;if(view==='both'){const a=wide(A),b=wide(B),all=a*2+b*2+gap;boxes.keyboard.G.position.x=-all/2+a;boxes.mouse.G.position.x=all/2-b;half=all/2+(o?5:7);tall=78+mid*30}else{boxes[view].G.position.x=0;half=wide(boxes[view].K)+(view==='mouse'?5:7);tall=view==='mouse'?66+Math.min(1,now.a/60)*20:74+mid*72}
  const need=Math.max(tall,half*(cam.aspect<1?.92:1.04)/tan/cam.aspect);S.fog.near=need;S.fog.far=need+110;const dir=cam.position.clone().sub(ctl.target).setLength(need);cam.position.copy(ctl.target).add(dir);cam.lookAt(ctl.target);cam.updateMatrixWorld()};
 const draw=()=>{let up=0;for(const k in boxes){const b=boxes[k];b.G.visible=view==='both'||view===k;if(b.G.visible)up=b.apply()}fit();
  $('#ang').value=now.a;$('#read').textContent=`Flaps ${Math.round(now.a)}°, tray up ${up.toFixed(1)} cm`;
@@ -171,7 +171,7 @@ const thumbs=()=>photos((shot,pic)=>{shot(560,350);for(const k in steps){Object.
 const setView=k=>{view=k;document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));draw();thumbs()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 photos((shot,pic)=>{view='keyboard';shot(760,520);const close=(id,st,p,q)=>{Object.assign(now,z0,st);draw();cam.position.set(...p);cam.lookAt(...q);R.render(S,cam);pic(id)};
- close('#m-board',{},[16,24,34],[2,5,2]);close('#m-strip',open,[46,17,24],[19.5,2.5,0]);close('#m-myc',{...open,lap:2},[-19,20,26],[-4,5,1]);close('#m-film',{...open,lap:2,peel:.42},[-54,20,24],[-33,2,0])});
+ close('#m-board',{},[16,24,34],[2,5,2]);close('#m-strip',open,[46,17,24],[19.5,2.5,0]);close('#m-myc',{...open,lap:2},[-19,20,26],[-4,5,1]);close('#m-film',{...open,lap:2,peel:.42},[-52,34,17],[-33,2,0])});
 $('#names').checked=innerWidth>700;setView('both');
 const shoot=(v,st,p,q,fov=28,g=false,fog=1)=>{view=v;ghost=g;Object.assign(now,z0,st);draw();cam.clearViewOffset();cam.fov=fov;cam.aspect=host.clientWidth/host.clientHeight;cam.updateProjectionMatrix();cam.position.set(...p);cam.lookAt(...q);const L=cam.position.length();S.fog.near=L*fog;S.fog.far=L*fog+120;R.render(S,cam)};
 window.stone={now,steps,draw,go,cam,ctl,setView,shoot,boxes};

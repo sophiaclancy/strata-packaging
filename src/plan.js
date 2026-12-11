@@ -18,11 +18,11 @@ const d=(lo+hi)/2;                                                 // strip anch
 const trayY=a=>{const L=L0-Math.max(0,pull(Math.min(a,Math.PI/2),d));return slotY-Math.sqrt(Math.max(0,L*L-gapX*gapX))};
 // catch tab: hangs off the top of the tray's end wall, leans out, lands on the frame rim
 const catchOut=gapX+.12, catchDrop=trayY(Math.PI/2)+TW-(t+FH)-.02, catchL=Math.hypot(catchOut,catchDrop);
-const K={t,IT,rim,base,mycH,rimZ,finger,gapX,gapZ,IX,IZ,TX,TZ,FX,FZ,FH,W,D:Dp,H,slotY,y0,sag,SW,SZ,TW,notch,d,sx,L0,CZ,catchW,catchOut,catchL};
+const K={t,IT,rim,base,mycH,rimZ,finger,gapX,gapZ,IX,IZ,TX,TZ,FX,FZ,FH,W,D:Dp,H,slotY,y0,sag,SW,SZ,TW,notch,d,sx,lean:35,L0,CZ,catchW,catchOut,catchL};
 const P=a=>'M'+a.map(p=>p.map(v=>+v.toFixed(3)).join(' ')).join('L'), Z=a=>P(a)+'Z';
 const T=W/2, X1=T, X2=T+H, X3=X2+W, X4=X3+H, X5=X4+T, g=1.6, c=.5;
 const top=[[0,0],[0,-H],[X1-.1,-H],[X1-.1,0],[X4+.1,0],[X4+.1,-H],[X5,-H],[X5,0]];
-const shell={name:'Shell, 1 piece',note:'One sheet with no glue. The flaps open completely flat, so this is also how it looks fully open.',
+const shell={name:'Shell, 1 piece',note:'One sheet with no glue. The flaps fall back flat, but their side walls only lean out a little, so each flap moves as one piece. Score the side walls lightly so they stay up.',
  box:[0,-H,X5,Dp+2*H],area:X5*Dp+4*T*H,
  cut:[Z([...top,...top.slice().reverse().map(([x,y])=>[x,Dp-y])]),
   ...[X2-d,X3+d].flatMap(x=>[-SZ,SZ].map(z=>P([[x,Dp/2+z-SW/2-.1],[x,Dp/2+z+SW/2+.1]])))],
@@ -48,7 +48,7 @@ const strip={name:'Lift strip, cut 2',note:'Kraft paper, two layers thick. The 2
 const b1=Dp+.2, b2=H+.2, BL=2*(b1+b2)+3;
 const band={name:'Band, 1 piece',note:'Holds the flaps shut. The to and from lines are printed on it, hidden under the film label.',
  box:[0,0,BL,BW],area:BL*BW,cut:[Z([[0,0],[BL,0],[BL,BW],[0,BW]])],fold:[b1,b1+b2,2*b1+b2,2*(b1+b2)].map(x=>P([[x,0],[x,BW]])),text:[]};
-const flapFilm={w:T-.4,h:Dp-.2};
+const flapFilm={w:T-.4,h:Dp-4*t};   // sits between the side walls
 const r3=(x,w,h)=>Z([[x,0],[x+w,0],[x+w,h],[x,h]]), fw=flapFilm.w, fh=flapFilm.h;
 const film={name:'Seaweed film labels, 3 pieces',note:'All the ASUS printing is on these. Two go inside the flaps and the small one covers the band.',
  box:[0,0,2*fw+BW+2,fh],area:0,cut:[r3(0,fw,fh),r3(fw+1,fw,fh),r3(2*fw+2,BW,fh)],fold:[],text:[['Setup',fw/2,fh/2],['Reuse',fw*1.5+1,fh/2],['Band',2*fw+2+BW/2,fh/2]]};
