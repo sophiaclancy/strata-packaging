@@ -1,0 +1,14 @@
+{
+  "name": "strata-packaging",
+  "private": true,
+  "scripts": {
+    "build": "sh src/build.sh && cd src && node export.mjs"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "*"
+  }
+}
