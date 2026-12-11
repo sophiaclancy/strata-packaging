@@ -46,7 +46,10 @@ td.n{color:#ece2d3;font-weight:400}
 .s{height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;scroll-snap-align:start}
 section{position:relative;flex:none;width:1920px;height:1080px;overflow:hidden;transform:scale(var(--k,.5))}
 .s.flow{height:calc(1080px*var(--k));margin-bottom:8px}
-</style></head><body>
+.ui{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;gap:8px;opacity:0;transition:opacity .2s}.show .ui,.on .ui,.ui:focus-within{opacity:1}.ui button{font:400 15px Outfit,sans-serif;color:#ece2d3;background:#14110e;border:1px solid #6b5d4e;border-radius:6px;padding:10px 16px;cursor:pointer}
+.on [contenteditable]{outline:2px dashed #cda87888;outline-offset:6px;cursor:text}.on .shade,.on .full{pointer-events:none}
+</style></head><body class="show">
+<div class="ui"><button id="ed">Edit text</button><button id="fs">Full screen</button></div>
 <div class="s"><section id="cover">
 <img class="full" src="deck-photos/cover.jpg" alt="Open charcoal keyboard box on a stone table, with the keyboard raised in mycelium">
 <div class="top"><img src="deck-photos/logo.png" alt="ASUS ProArt" style="width:265px;height:40px;object-fit:contain"><h1><b>ProArt</b> STRATA</h1><p class="tag">Naturally elevated</p></div>
@@ -111,7 +114,13 @@ section{position:relative;flex:none;width:1920px;height:1080px;overflow:hidden;t
 
 </section></div>
 <script>
-const S=[...document.querySelectorAll('.s')],fit=()=>{const tall=innerHeight>innerWidth;document.documentElement.style.setProperty('--k',tall?innerWidth/1920:Math.min(innerWidth/1920,innerHeight/1080));document.documentElement.style.scrollSnapType=tall?'none':'';S.forEach(s=>s.classList.toggle('flow',tall))};fit();addEventListener('resize',fit);
+const S=[...document.querySelectorAll('.s')],fit=()=>{const tall=innerHeight>innerWidth;document.documentElement.style.setProperty('--k',tall?innerWidth/1920:Math.min(innerWidth/1920,innerHeight/1080));document.documentElement.style.scrollSnapType=tall?'none':'';S.forEach(s=>s.classList.toggle('flow',tall))};fit();let cur=0;addEventListener('resize',()=>{const c=cur;fit();S[c].scrollIntoView({behavior:'instant'});cur=c});
 const at=()=>S.reduce((b,s,i)=>Math.abs(s.getBoundingClientRect().top)<Math.abs(S[b].getBoundingClientRect().top)?i:b,0);
-addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,' ':1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();S[Math.max(0,Math.min(S.length-1,at()+d))].scrollIntoView()});
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>cur=at(),150)});
+const T=[...document.querySelectorAll('section h1,section h2,section h3,section p,section td,section th')],key=i=>'strata-'+i,fb=document.querySelector('#fs'),eb=document.querySelector('#ed');let on=false;
+T.forEach((t,i)=>{try{const v=localStorage.getItem(key(i));if(v!==null)t.innerText=v}catch{}t.addEventListener('input',()=>{try{localStorage.setItem(key(i),t.innerText)}catch{}})});
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),edit=()=>{on=!on;T.forEach(t=>t.contentEditable=on?'plaintext-only':'false');document.body.classList.toggle('on',on);eb.textContent=on?'Done':'Edit text';if(!on)document.activeElement.blur()};
+fb.onclick=()=>{full();fb.blur()};eb.onclick=()=>{edit();eb.blur()};document.addEventListener('fullscreenchange',()=>fb.textContent=document.fullscreenElement?'Exit full screen':'Full screen');
+let hide;addEventListener('mousemove',()=>{document.body.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('show'),2000)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&on){edit();return}if(on||e.metaKey||e.ctrlKey)return;if(e.key==='f')return full();if(e.key==='e'){e.preventDefault();return edit()}const d={ArrowRight:1,ArrowDown:1,' ':1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();S[Math.max(0,Math.min(S.length-1,at()+d))].scrollIntoView()});
 </script></body></html>
