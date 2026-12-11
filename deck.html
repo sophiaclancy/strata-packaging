@@ -114,13 +114,13 @@ section{position:relative;flex:none;width:1920px;height:1080px;overflow:hidden;t
 
 </section></div>
 <script>
-const S=[...document.querySelectorAll('.s')],fit=()=>{const tall=innerHeight>innerWidth;document.documentElement.style.setProperty('--k',tall?innerWidth/1920:Math.min(innerWidth/1920,innerHeight/1080));document.documentElement.style.scrollSnapType=tall?'none':'';S.forEach(s=>s.classList.toggle('flow',tall))};fit();let cur=0;addEventListener('resize',()=>{const c=cur;fit();S[c].scrollIntoView({behavior:'instant'});cur=c});
+const S=[...document.querySelectorAll('.s')],fit=()=>{const tall=innerHeight>innerWidth;document.documentElement.style.setProperty('--k',tall?innerWidth/1920:Math.min(innerWidth/1920,innerHeight/1080));document.documentElement.style.scrollSnapType=tall?'none':'';S.forEach(s=>s.classList.toggle('flow',tall))};fit();let cur=0,busy=0;const stay=()=>scrollTo({top:S[cur].offsetTop,behavior:'instant'});addEventListener('resize',()=>{busy=Date.now()+700;fit();stay();setTimeout(stay,120);setTimeout(stay,400)});
 const at=()=>S.reduce((b,s,i)=>Math.abs(s.getBoundingClientRect().top)<Math.abs(S[b].getBoundingClientRect().top)?i:b,0);
-let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>cur=at(),150)});
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);if(Date.now()>busy)tm=setTimeout(()=>{if(Date.now()>busy)cur=at()},100)});
 const T=[...document.querySelectorAll('section h1,section h2,section h3,section p,section td,section th')],key=i=>'strata-'+i,fb=document.querySelector('#fs'),eb=document.querySelector('#ed');let on=false;
 T.forEach((t,i)=>{try{const v=localStorage.getItem(key(i));if(v!==null)t.innerText=v}catch{}t.addEventListener('input',()=>{try{localStorage.setItem(key(i),t.innerText)}catch{}})});
-const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),edit=()=>{on=!on;T.forEach(t=>t.contentEditable=on?'plaintext-only':'false');document.body.classList.toggle('on',on);eb.textContent=on?'Done':'Edit text';if(!on)document.activeElement.blur()};
+const full=()=>(busy=Date.now()+900,document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()),edit=()=>{on=!on;T.forEach(t=>t.contentEditable=on?'plaintext-only':'false');document.body.classList.toggle('on',on);eb.textContent=on?'Done':'Edit text';if(!on)document.activeElement.blur()};
 fb.onclick=()=>{full();fb.blur()};eb.onclick=()=>{edit();eb.blur()};document.addEventListener('fullscreenchange',()=>fb.textContent=document.fullscreenElement?'Exit full screen':'Full screen');
 let hide;addEventListener('mousemove',()=>{document.body.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('show'),2000)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&on){edit();return}if(on||e.metaKey||e.ctrlKey)return;if(e.key==='f')return full();if(e.key==='e'){e.preventDefault();return edit()}const d={ArrowRight:1,ArrowDown:1,' ':1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();S[Math.max(0,Math.min(S.length-1,at()+d))].scrollIntoView()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&on){edit();return}if(on||e.metaKey||e.ctrlKey)return;if(e.key==='f')return full();if(e.key==='e'){e.preventDefault();return edit()}const d={ArrowRight:1,ArrowDown:1,' ':1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d)return;e.preventDefault();cur=Math.max(0,Math.min(S.length-1,cur+d));stay()});
 </script></body></html>
