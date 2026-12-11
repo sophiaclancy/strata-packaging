@@ -69,7 +69,7 @@ const film=(w,h,art,axis)=>{const cv=document.createElement('canvas');cv.width=a
  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:tx,transparent:true,side:THREE.DoubleSide,roughness:.38,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=m.castShadow=true;m.frustumCulled=false;
  const R0=1.5,max=2.7;
- m.peel=p=>{m.visible=p<.995;const f=Math.min(1,p/.8)*(L+1),off=Math.max(0,(p-.75)/.25);m.material.opacity=.96*(1-off);m.castShadow=off<.3;
+ m.peel=p=>{m.visible=p<.995;const f=Math.min(1,p/.8)*(L+1),off=Math.max(0,(p-.75)/.25);m.material.opacity=1-off;m.castShadow=off<.3;
   for(let i=0;i<=n;i++){const u=i/n*L,s0=f-u;let a=u,y=0;if(s0>0){const th=Math.min(max,s0/R0);a=f-R0*Math.sin(th);y=R0*(1-Math.cos(th));const rest=s0-R0*max;if(rest>0){a-=rest*Math.cos(max);y+=rest*Math.sin(max)}}
    y+=off*6+.005;for(const v of[0,1]){const c=(v-.5),o=(i*2+v)*3;if(axis==='z'){pos[o]=c*w;pos[o+2]=L/2-a}else{pos[o]=(axis==='-x'?1:-1)*(a-L/2);pos[o+2]=-c*h}pos[o+1]=y}}
   g.attributes.position.needsUpdate=true;g.computeVertexNormals()};m.peel(0);m.sheet=full;return m};
@@ -150,10 +150,10 @@ const draw=()=>{let up=0;for(const k in boxes){const b=boxes[k];b.G.visible=view
  tagEl[3].textContent=view==='mouse'?'Mouse':'Keyboard';for(let i=0;i<8;i++)put(tagEl[i],on&&view!=='both'&&boxes[view].tags[i]());
  ['keyboard','mouse'].forEach((k,i)=>put(tagEl[8+i],on&&view==='both'&&(now.a<5||now.a>170)&&[boxes[k].G.position.x,now.a>90?13:boxes[k].K.H+3.5,0]))};
 const size=()=>{const w=host.clientWidth,h=host.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;
- cam.setViewOffset(w,h,0,-h*.07,w,h);draw()};
+ cam.setViewOffset(w,h,0,document.body.classList.contains('present')?h*.01:-h*.07,w,h);draw()};
 ctl.addEventListener('change',draw);
 const mark=k=>document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
-const go=k=>{mark(k);const to=steps[k];cancelAnimationFrame(anim);if(still){Object.assign(now,to);draw();return}
+let last='closed';const go=k=>{last=k;mark(k);const to=steps[k];cancelAnimationFrame(anim);if(still){Object.assign(now,to);draw();return}
  const from={...now},ms=to.out>from.out?5200:Math.abs(to.a-from.a)>5?3200:to.peel>from.peel?3400:1700,t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/ms),s=p<.5?4*p**3:1-((-2*p+2)**3)/2;
   for(const q in now)now[q]=from[q]+(to[q]-from[q])*s;
   if(to.out>from.out){const e=x=>x<.5?4*x**3:1-((-2*x+2)**3)/2;now.a=from.a+(to.a-from.a)*e(Math.min(1,p/.55));now.out=e(Math.max(0,(p-.6)/.4))}
@@ -174,6 +174,13 @@ photos((shot,pic)=>{view='keyboard';shot(760,520);const close=(id,st,p,q)=>{Obje
  close('#m-board',{},[16,24,34],[2,5,2]);close('#m-strip',open,[46,17,24],[19.5,2.5,0]);close('#m-myc',{...open,lap:2},[-19,20,26],[-4,5,1]);close('#m-film',{...open,lap:2,peel:.42},[-52,34,17],[-33,2,0])});
 $('#names').checked=innerWidth>700;setView('both');
 const shoot=(v,st,p,q,fov=28,g=false,fog=1)=>{view=v;ghost=g;Object.assign(now,z0,st);draw();cam.clearViewOffset();cam.fov=fov;cam.aspect=host.clientWidth/host.clientHeight;cam.updateProjectionMatrix();cam.position.set(...p);cam.lookAt(...q);const L=cam.position.length();S.fog.near=L*fog;S.fog.far=L*fog+120;R.render(S,cam)};
+// presenting: full screen, arrows step through, 1 2 3 switch boxes
+const order=Object.keys(steps),inFS=()=>document.body.classList.contains('present'),present=on=>{document.body.classList.toggle('present',on);$('#fs').textContent=on?'Exit full screen':'Full screen';if(on)scrollTo(0,0);size()};
+const toggle=()=>{const on=!inFS();present(on);if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()};
+$('#fs').onclick=()=>{toggle();$('#fs').blur()};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&inFS())present(false)});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const d={ArrowRight:1,ArrowLeft:-1,PageDown:1,PageUp:-1}[e.key];
+ if(e.key==='f')toggle();else if(e.key==='Escape'&&inFS())toggle();else if('123'.includes(e.key))setView(['both','keyboard','mouse'][e.key-1]);
+ else if(d&&e.target.id!=='ang'){e.preventDefault();const i=order.indexOf(last);go(order[Math.max(0,Math.min(order.length-1,i+d))])}});
 window.stone={now,steps,draw,go,cam,ctl,setView,shoot,boxes};
 if(still){go('open')}else setTimeout(()=>go('open'),500);
 })();
